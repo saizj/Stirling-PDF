@@ -13,6 +13,7 @@ import {
 import { isBaseWorkbench } from "@editor/types/workbench";
 import { VIEWER_SUPPORTED_EXTENSIONS } from "@editor/utils/fileUtils";
 import { useIsPhone } from "@editor/hooks/useIsMobile";
+import { useSigningOverlay } from "@editor/contexts/SigningOverlayContext";
 import styles from "@editor/components/layout/Workbench.module.css";
 
 import WorkbenchBar from "@editor/components/shared/WorkbenchBar";
@@ -60,6 +61,7 @@ export default function Workbench() {
     useToolWorkflow();
 
   const { handleToolSelect } = useToolWorkflow();
+  const { overlay: signingOverlay } = useSigningOverlay();
   // Below this width the rail, and the bell it carries, is gone.
   const isPhone = useIsPhone();
 
@@ -203,6 +205,27 @@ export default function Workbench() {
         );
 
       case "viewer":
+        // Sign-with-box places its mark in the main viewer, so the overlay is drawn
+        // here; the signing workbench draws its own. Scoped to that tool so an
+        // overlay a signing session leaves behind cannot leak into plain viewing.
+        if (selectedToolId === "serverCertSign" && signingOverlay?.file) {
+          return (
+            <Viewer
+              previewFile={signingOverlay.file}
+              signaturePreviews={signingOverlay.signaturePreviews}
+              signaturePreviewsReadOnly={
+                signingOverlay.signaturePreviewsReadOnly
+              }
+              signaturePlacementMode={signingOverlay.signaturePlacementMode}
+              signaturePlacementData={signingOverlay.signaturePlacementData}
+              signaturePlacementType={signingOverlay.signaturePlacementType}
+              onSignaturePreviewsChange={
+                signingOverlay.onSignaturePreviewsChange
+              }
+              signatureOverlayApiRef={signingOverlay.signatureOverlayApiRef}
+            />
+          );
+        }
         return (
           <Viewer previewFile={previewFile} onClose={handlePreviewClose} />
         );
