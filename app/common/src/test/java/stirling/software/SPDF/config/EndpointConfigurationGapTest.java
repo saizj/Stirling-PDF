@@ -40,7 +40,7 @@ class EndpointConfigurationGapTest {
     private EndpointConfiguration build(
             boolean runningProOrHigher, PdfaLevelAServiceInterface pdfaLevelAService) {
         return new EndpointConfiguration(
-                applicationProperties, runningProOrHigher, pdfaLevelAService);
+                applicationProperties, runningProOrHigher, pdfaLevelAService, null);
     }
 
     /** Default config: not pro, no removals, url-to-pdf disabled (default System flag is false). */
@@ -284,28 +284,38 @@ class EndpointConfigurationGapTest {
         @DisplayName("disabling a tool group does NOT cascade to its endpoints directly")
         void toolGroupNoCascade() {
             EndpointConfiguration config = buildDefault();
-            // repair has alternatives (qpdf, Ghostscript); disabling only qpdf keeps it enabled
-            config.disableGroup("qpdf");
-            assertTrue(config.isEndpointEnabled("repair"));
+            // ocr-pdf has alternatives (tesseract, OCRmyPDF); disabling only one keeps it enabled
+            config.disableGroup("OCRmyPDF");
+            assertTrue(config.isEndpointEnabled("ocr-pdf"));
         }
 
         @Test
         @DisplayName("endpoint with alternatives is disabled only when all tool groups are gone")
         void allAlternativesDisabled() {
             EndpointConfiguration config = buildDefault();
+            config.disableGroup("OCRmyPDF");
+            config.disableGroup("tesseract");
+            // ocr-pdf's only alternatives are tesseract and OCRmyPDF
+            assertFalse(config.isEndpointEnabled("ocr-pdf"));
+        }
+
+        @Test
+        @DisplayName("repair and scanner effect need neither Ghostscript nor qpdf")
+        void repairAndScannerEffectNeedNoExternalTools() {
+            EndpointConfiguration config = buildDefault();
             config.disableGroup("qpdf");
             config.disableGroup("Ghostscript");
-            // repair's only alternatives are qpdf and Ghostscript
-            assertFalse(config.isEndpointEnabled("repair"));
+            config.disableGroup("CLI");
+            assertTrue(config.isEndpointEnabled("repair"));
+            assertTrue(config.isEndpointEnabled("scanner-effect"));
         }
 
         @Test
         @DisplayName("endpoint with a still-enabled alternative stays enabled")
         void oneAlternativeRemains() {
             EndpointConfiguration config = buildDefault();
-            // compress-pdf alternatives: qpdf, Ghostscript, Java
+            // compress-pdf alternatives: qpdf, Java
             config.disableGroup("qpdf");
-            config.disableGroup("Ghostscript");
             assertTrue(config.isEndpointEnabled("compress-pdf"));
             config.disableGroup("Java");
             assertFalse(config.isEndpointEnabled("compress-pdf"));
@@ -315,10 +325,19 @@ class EndpointConfigurationGapTest {
         @DisplayName("single-dependency endpoint (no alternatives) disabled when its tool group is")
         void singleDependencyDisabled() {
             EndpointConfiguration config = buildDefault();
-            // pdf-to-epub depends on Calibre, no alternatives registered
-            assertTrue(config.isEndpointEnabled("pdf-to-epub"));
+            // verify-pdf depends on veraPDF, no alternatives registered
+            assertTrue(config.isEndpointEnabled("verify-pdf"));
+            config.disableGroup("veraPDF");
+            assertFalse(config.isEndpointEnabled("verify-pdf"));
+        }
+
+        @Test
+        @DisplayName("ebook conversions no longer depend on the Calibre group")
+        void ebookConversionsIgnoreCalibre() {
+            EndpointConfiguration config = buildDefault();
             config.disableGroup("Calibre");
-            assertFalse(config.isEndpointEnabled("pdf-to-epub"));
+            assertTrue(config.isEndpointEnabled("ebook-to-pdf"));
+            assertTrue(config.isEndpointEnabled("pdf-to-epub"));
         }
     }
 

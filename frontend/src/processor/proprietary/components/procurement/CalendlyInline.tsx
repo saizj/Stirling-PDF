@@ -19,6 +19,11 @@ export const CALENDLY_URL: string =
   import.meta.env.VITE_CALENDLY_URL ||
   "https://calendly.com/d/cm4p-zz5-yy8/stirling-pdf-15-minute-group-discussion";
 
+// The solutions engineers' calendar, booked from a deal's "Talk to a solutions engineer" card.
+export const CALENDLY_ENGINEER_URL: string =
+  import.meta.env.VITE_CALENDLY_ENGINEER_URL ||
+  "https://calendly.com/d/d2tq-jmg-4sr/stirling-pdf-product-team";
+
 // Calendly takes bare hex (no leading #). Its embed always renders form inputs on a white background
 // regardless of these params, so a dark background_color leaves light input text on white — unreadable.
 // We therefore keep the widget on one light, high-contrast palette in both portal themes; it reads as a
@@ -62,10 +67,9 @@ function preconnect(origin: string): void {
 }
 
 /**
- * Warm the Calendly embed ahead of use: open connections to its origins and start fetching
- * widget.js, so opening the scheduler initialises near-instantly instead of paying a cold
- * script + iframe fetch on click. Idempotent and safe to call repeatedly; failures are left
- * for the modal's own load to surface as the fallback link.
+ * Open connections to Calendly and start fetching widget.js ahead of use, so the scheduler opens
+ * without a cold fetch. Idempotent; a failure is left for the embed's own load to show as the
+ * fallback link.
  */
 export function warmCalendly(): void {
   CALENDLY_ORIGINS.forEach(preconnect);

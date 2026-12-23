@@ -3,7 +3,6 @@ package stirling.software.proprietary.security.saml2;
 import static stirling.software.proprietary.security.model.AuthenticationType.SAML2;
 
 import java.io.IOException;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
@@ -126,10 +125,7 @@ public class CustomSaml2AuthenticationSuccessHandler
                         isSsoUser,
                         isSAML2User);
 
-                if (userExists
-                        && hasPassword
-                        && !isSsoUser
-                        && saml2Properties.getAutoCreateUser()) {
+                if (userExists && hasPassword && !isSsoUser) {
                     log.debug(
                             "User {} exists with password but is not an SSO user, redirecting to logout",
                             username);
@@ -157,6 +153,11 @@ public class CustomSaml2AuthenticationSuccessHandler
                         response.sendRedirect(origin + "/logout?maxUsersReached=true");
                         return;
                     }
+                    // processSSOPostLogin skips invalid names silently, leaving a dead session
+                    if (!userExists && !userService.isUsernameValid(username)) {
+                        response.sendRedirect(contextPath + "/logout?invalidUsername=true");
+                        return;
+                    }
 
                     // Extract SSO provider information from SAML2 assertion
                     String ssoProviderId = saml2Principal.nameId();
@@ -180,8 +181,10 @@ public class CustomSaml2AuthenticationSuccessHandler
                     if (jwtService.isJwtEnabled()) {
                         Map<String, Object> claims = Map.of("authType", AuthenticationType.SAML2);
 
-                        // Detect desktop client and issue longer-lived tokens
-                        boolean isDesktopClient = DesktopClientUtils.isDesktopClient(request);
+                        // Desktop SSO finishes in the system browser, so trust the relay state
+                        boolean isDesktopClient =
+                                DesktopClientUtils.isDesktopClient(request)
+                                        || TauriSamlUtils.isTauriRelayState(request);
                         String jwt;
                         if (isDesktopClient) {
                             // Desktop: Use configured desktop token expiry (default 30 days)
@@ -263,7 +266,7 @@ public class CustomSaml2AuthenticationSuccessHandler
             return TauriOAuthUtils.defaultTauriCallbackPath(contextPath);
         }
         return extractRedirectPathFromCookie(request)
-                .filter(CustomSaml2AuthenticationSuccessHandler::isLocalRedirectPath)
+                .filter(TauriOAuthUtils::isLocalRedirectPath)
                 .orElseGet(() -> defaultCallbackPath(contextPath));
     }
 
@@ -294,23 +297,6 @@ public class CustomSaml2AuthenticationSuccessHandler
             return DEFAULT_CALLBACK_PATH;
         }
         return contextPath + DEFAULT_CALLBACK_PATH;
-    }
-
-    private static boolean isLocalRedirectPath(String path) {
-        try {
-            URI uri = URI.create(path);
-            String decoded = uri.getPath();
-            return !uri.isAbsolute()
-                    && uri.getRawAuthority() == null
-                    && uri.getRawFragment() == null
-                    && decoded != null
-                    && decoded.startsWith("/")
-                    && !decoded.startsWith("//")
-                    && !decoded.contains("\\")
-                    && decoded.chars().noneMatch(c -> c < 32 || c == 127);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
     }
 
     private void clearRedirectCookie(HttpServletResponse response) {

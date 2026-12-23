@@ -79,3 +79,19 @@ test("opens at the cursor", async ({ page }) => {
     })
     .toBeLessThan(15);
 });
+
+test("leaves right-click to the text editor while it is open", async ({
+  page,
+}) => {
+  await rightClickPage(page, "multi-page-sample.pdf", 0);
+  const menu = page.locator("[data-page-context-menu]");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Edit Text", exact: true }).click();
+  const editorPage = page.getByTestId("pdf-editor-page-0");
+  await expect(editorPage).toBeVisible({ timeout: 30_000 });
+  await editorPage.click({ button: "right" });
+  await expect(page.getByRole("menu")).toHaveCount(1);
+  await expect(menu).toBeHidden();
+});

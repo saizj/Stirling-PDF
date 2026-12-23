@@ -195,15 +195,17 @@ export default function CertificatesSection() {
         <Title order={5} mb="xs">
           {t("settings.certificates.storedTitle", "Stored certificates")}
         </Title>
-        {loading ? (
+        {loading && (
           <Text size="sm" c="dimmed">
             {t("settings.certificates.loading", "Loading…")}
           </Text>
-        ) : certificates.length === 0 ? (
+        )}
+        {!loading && certificates.length === 0 && (
           <Text size="sm" c="dimmed">
             {t("settings.certificates.empty", "No certificates stored yet.")}
           </Text>
-        ) : (
+        )}
+        {!loading && certificates.length > 0 && (
           <Radio.Group
             value={certificates.find((c) => c.isDefault)?.id ?? ""}
             onChange={handleSetDefault}

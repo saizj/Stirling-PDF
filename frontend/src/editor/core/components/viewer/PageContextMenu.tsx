@@ -6,6 +6,7 @@ import { useSelectionCapability } from "@embedpdf/plugin-selection/react";
 import { Icon } from "@editor/ui/Icon";
 import { alert } from "@editor/components/toast";
 import { useViewer } from "@editor/contexts/ViewerContext";
+import { useViewerPageTool } from "@editor/contexts/viewer/ViewerPageTool";
 import { usePolicyFileBadges } from "@editor/hooks/usePolicyFileBadges";
 import { useExtractPages } from "@editor/components/viewer/hooks/useExtractPages";
 import { downloadFileWithPolicy } from "@editor/services/exportWithPolicy";
@@ -52,6 +53,9 @@ export function PageContextMenu({
     !!fileId &&
     (policyFileBadges.get(fileId) ?? []).some((badge) => badge.enforcing);
 
+  // A page tool such as the text editor brings its own right-click menu.
+  const pageToolActive = useViewerPageTool() != null;
+
   const [opened, setOpened] = useState(false);
   const [anchor, setAnchor] = useState<MenuAnchor>({
     x: 0,
@@ -60,6 +64,7 @@ export function PageContextMenu({
   });
 
   useEffect(() => {
+    if (pageToolActive) return;
     const openAtCursor = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const page = event.target.closest<HTMLElement>("[data-page-index]");
@@ -73,7 +78,7 @@ export function PageContextMenu({
     };
     document.addEventListener("contextmenu", openAtCursor);
     return () => document.removeEventListener("contextmenu", openAtCursor);
-  }, []);
+  }, [pageToolActive]);
 
   // The menu is pinned to the screen, so scrolling would leave it over a
   // different page from the one it acts on.
