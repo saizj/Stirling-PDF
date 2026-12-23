@@ -452,11 +452,20 @@
  * tile's z-index for how those clicks stay reachable.
  */
 .tile .pagePill {
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  gap: 0;
+  padding: 0.25rem;
   z-index: 2;
   transform: translateX(-50%) scale(var(--pt-zoom, 1));
   transform-origin: center bottom;
+}
+
+/* Six default-size buttons are wide enough for the lane to clip the outer ones
+   on the first page of a row. */
+.tile .pagePill button {
+  width: 1.875rem;
+  min-width: 1.875rem;
+  height: 1.875rem;
+  min-height: 1.875rem;
 }
 
 /* CSS-hover driven visibility, matching the file cards in Active Files. The
