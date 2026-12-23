@@ -88,7 +88,8 @@ export interface AttachmentActions {
 }
 
 export interface PrintActions {
-  print: () => void;
+  /** `pageRange` is 1-based, e.g. "1,3,5-7"; omitted prints every page. */
+  print: (pageRange?: string) => void;
 }
 
 export interface ViewerActionsBundle {
@@ -430,10 +431,10 @@ export function createViewerActions({
       },
     },
     printActions: {
-      print: () => {
+      print: (pageRange) => {
         const api = registry.current.print?.api;
         if (api?.print) {
-          api.print();
+          api.print(pageRange);
         }
       },
     },

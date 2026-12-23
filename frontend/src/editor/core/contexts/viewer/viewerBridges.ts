@@ -87,7 +87,8 @@ export interface SearchAPIWrapper {
 }
 
 export interface PrintAPIWrapper {
-  print: () => void;
+  /** `pageRange` is 1-based, e.g. "1,3,5-7"; omitted prints every page. */
+  print: (pageRange?: string) => void;
 }
 
 export interface ThumbnailAPIWrapper {

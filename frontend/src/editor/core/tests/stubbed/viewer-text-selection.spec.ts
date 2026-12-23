@@ -165,6 +165,10 @@ test.describe("right-click selection", () => {
     await expect(selectionRects.first()).toBeAttached({ timeout: 5_000 });
 
     const copyButton = page.getByRole("button", { name: "Copy" }).first();
+    await expect(page.getByRole("menuitem", { name: "Copy" })).toBeVisible();
+    await expect(copyButton).toBeHidden();
+
+    await page.keyboard.press("Escape");
     await expect(copyButton).toBeVisible({ timeout: 5_000 });
   });
 });

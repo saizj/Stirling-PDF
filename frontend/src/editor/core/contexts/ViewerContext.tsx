@@ -433,34 +433,37 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
   // review the updated doc before printing again, rather than printing bytes
   // they haven't seen. With no active export policy this is a no-op and print
   // runs straight away.
-  const printWithPolicy = useCallback(async () => {
-    // Through a ref: switching the active file must not rebuild this callback,
-    // or the memoised actions bundle and every effect depending on it churn.
-    const currentActiveFileId = activeFileIdRef.current;
-    const file = currentActiveFileId
-      ? selectorsRef.current.getFiles([currentActiveFileId as FileId])[0]
-      : undefined;
-    if (!currentActiveFileId || !file) {
-      actionsBundle.printActions.print();
-      return;
-    }
-    const [enforced] = await enforceExportPolicies(
-      [file],
-      [currentActiveFileId],
-      "print",
-    );
-    // Original file back means no policy rewrote it (no active policy, already
-    // enforced, or graceful failure fallback) — nothing new to review, print it.
-    if (!enforced || enforced === file) {
-      actionsBundle.printActions.print();
-      return;
-    }
-    alert({
-      alertType: "warning",
-      title: tRef.current("policies.enforcement.printPolicyAppliedTitle"),
-      body: tRef.current("policies.enforcement.printPolicyAppliedBody"),
-    });
-  }, [actionsBundle.printActions]);
+  const printWithPolicy = useCallback(
+    async (pageRange?: string) => {
+      // Through a ref: switching the active file must not rebuild this callback,
+      // or the memoised actions bundle and every effect depending on it churn.
+      const currentActiveFileId = activeFileIdRef.current;
+      const file = currentActiveFileId
+        ? selectorsRef.current.getFiles([currentActiveFileId as FileId])[0]
+        : undefined;
+      if (!currentActiveFileId || !file) {
+        actionsBundle.printActions.print(pageRange);
+        return;
+      }
+      const [enforced] = await enforceExportPolicies(
+        [file],
+        [currentActiveFileId],
+        "print",
+      );
+      // Original file back means no policy rewrote it (no active policy, already
+      // enforced, or graceful failure fallback) — nothing new to review, print it.
+      if (!enforced || enforced === file) {
+        actionsBundle.printActions.print(pageRange);
+        return;
+      }
+      alert({
+        alertType: "warning",
+        title: tRef.current("policies.enforcement.printPolicyAppliedTitle"),
+        body: tRef.current("policies.enforcement.printPolicyAppliedBody"),
+      });
+    },
+    [actionsBundle.printActions],
+  );
 
   const enforcedPrintActions = useMemo<PrintActions>(
     () => ({ print: printWithPolicy }),

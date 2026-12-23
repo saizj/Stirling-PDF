@@ -99,6 +99,7 @@ import { ExportAPIBridge } from "@editor/components/viewer/ExportAPIBridge";
 import { BookmarkAPIBridge } from "@editor/components/viewer/BookmarkAPIBridge";
 import { AttachmentAPIBridge } from "@editor/components/viewer/AttachmentAPIBridge";
 import { PrintAPIBridge } from "@editor/components/viewer/PrintAPIBridge";
+import { PageContextMenu } from "@editor/components/viewer/PageContextMenu";
 import { isPdfFile } from "@editor/utils/fileUtils";
 import { useTranslation } from "react-i18next";
 import { LinkLayer } from "@editor/components/viewer/LinkLayer";
@@ -1726,6 +1727,13 @@ export function LocalEmbedPDF({
             url={pdfUrl}
             fileName={fileName}
             canPrint={canPrintPdf(pdfAccess)}
+          />
+          <PageContextMenu
+            fileId={fileId}
+            fileName={exportFileName}
+            canCopy={pdfAllows(pdfAccess, PdfPermissionFlag.CopyContents)}
+            canPrint={canPrintPdf(pdfAccess)}
+            canDownloadPage={!!pdfAccess && !pdfAccess.encrypted}
           />
           <DocumentPermissionsAPIBridge
             isEncrypted={pdfAccess?.encrypted ?? true}

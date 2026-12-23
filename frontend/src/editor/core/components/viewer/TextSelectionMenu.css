@@ -119,3 +119,7 @@
   background-color: rgba(255, 255, 255, 0.15);
   margin: 0 2px;
 }
+
+body:has([data-page-context-menu]) [data-text-selection-menu] {
+  visibility: hidden;
+}

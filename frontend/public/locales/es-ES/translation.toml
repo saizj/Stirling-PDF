@@ -13853,6 +13853,12 @@ image = "Imagen"
 spreadsheet = "Hoja de cálculo"
 text = "Texto"
 
+[viewer.pageMenu]
+downloadFailed = "No se pudo descargar la página"
+downloadPage = "Descargar página {{page}}"
+printDocument = "Imprimir todo el documento"
+printPage = "Imprimir página {{page}}"
+
 [viewer.portfolio]
 addFile = "Añadir archivo"
 count_one = "{{count}} archivo en esta cartera"

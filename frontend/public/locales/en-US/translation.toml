@@ -13873,6 +13873,12 @@ image = "Image"
 spreadsheet = "Spreadsheet"
 text = "Text"
 
+[viewer.pageMenu]
+downloadFailed = "Could not download the page"
+downloadPage = "Download page {{page}}"
+printDocument = "Print whole document"
+printPage = "Print page {{page}}"
+
 [viewer.portfolio]
 addFile = "Add file"
 count_one = "{{count}} file in this portfolio"

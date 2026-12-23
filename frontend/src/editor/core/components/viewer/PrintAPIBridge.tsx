@@ -26,8 +26,8 @@ export function PrintAPIBridge({ canPrint = false }: PrintAPIBridgeProps) {
       registerBridge("print", {
         state: {},
         api: {
-          print: () => {
-            if (allowed.current) print.print();
+          print: (pageRange) => {
+            if (allowed.current) print.print({ pageRange });
           },
         },
       });
